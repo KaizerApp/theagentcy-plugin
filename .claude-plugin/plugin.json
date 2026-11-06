@@ -1,0 +1,29 @@
+{
+	"name": "theagentcy",
+	"displayName": "The Agentcy",
+	"version": "1.0.0",
+	"description": "Your agent designs editable social posts with your brand kit. You review them in your workspace before anything is published.",
+	"author": {
+		"name": "Kaizer LLC",
+		"email": "agustin@kaizer.app",
+		"url": "https://theagentcy.app/en"
+	},
+	"homepage": "https://theagentcy.app/en",
+	"repository": "https://github.com/KaizerApp/theagentcy-plugin",
+	"license": "MIT",
+	"keywords": [
+		"social media",
+		"design",
+		"carousel",
+		"instagram",
+		"linkedin",
+		"brand kit",
+		"content calendar",
+		"mcp"
+	],
+	"icon": "./assets/icon.png",
+	"documentationUrl": "https://theagentcy.app/en/for-agents",
+	"supportUrl": "https://theagentcy.app/en/for-agents",
+	"privacyPolicyUrl": "https://theagentcy.app/en/legal/privacy",
+	"termsOfServiceUrl": "https://theagentcy.app/en/legal/terms"
+}

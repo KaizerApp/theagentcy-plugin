@@ -1,0 +1,11 @@
+{
+	"name": "theagentcy",
+	"version": "1.0.0",
+	"description": "Your agent designs editable social posts with your brand kit. You review them in your workspace before anything is published.",
+	"mcpServers": {
+		"theagentcy": {
+			"httpUrl": "https://theagentcy.app/api/mcp"
+		}
+	},
+	"contextFileName": "GEMINI.md"
+}

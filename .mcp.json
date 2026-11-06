@@ -1,0 +1,8 @@
+{
+	"mcpServers": {
+		"theagentcy": {
+			"type": "http",
+			"url": "https://theagentcy.app/api/mcp"
+		}
+	}
+}

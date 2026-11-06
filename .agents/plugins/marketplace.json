@@ -1,0 +1,20 @@
+{
+	"name": "theagentcy",
+	"interface": {
+		"displayName": "The Agentcy"
+	},
+	"plugins": [
+		{
+			"name": "theagentcy",
+			"source": {
+				"source": "local",
+				"path": "./"
+			},
+			"policy": {
+				"installation": "AVAILABLE",
+				"authentication": "ON_INSTALL"
+			},
+			"category": "Design"
+		}
+	]
+}

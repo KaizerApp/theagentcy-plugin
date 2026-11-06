@@ -1,0 +1,20 @@
+{
+	"name": "theagentcy",
+	"owner": {
+		"name": "Kaizer LLC",
+		"email": "agustin@kaizer.app"
+	},
+	"metadata": {
+		"description": "The Agentcy plugin for Claude Code."
+	},
+	"plugins": [
+		{
+			"name": "theagentcy",
+			"source": "./",
+			"description": "Your agent designs editable social posts with your brand kit. You review them in your workspace before anything is published.",
+			"version": "1.0.0",
+			"category": "design",
+			"homepage": "https://theagentcy.app/en"
+		}
+	]
+}

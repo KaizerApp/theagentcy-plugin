@@ -1,0 +1,114 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "theagentcy",
+	"version": "1.0.0",
+	"description": "Your agent designs editable social posts with your brand kit. You review them in your workspace before anything is published.",
+	"author": {
+		"name": "Kaizer LLC",
+		"email": "agustin@kaizer.app",
+		"url": "https://theagentcy.app/en"
+	},
+	"homepage": "https://theagentcy.app/en",
+	"repository": "https://github.com/KaizerApp/theagentcy-plugin",
+	"license": "MIT",
+	"keywords": [
+		"social media",
+		"design",
+		"carousel",
+		"instagram",
+		"linkedin",
+		"brand kit",
+		"content calendar",
+		"mcp"
+	],
+	"extensions": {
+		"com.openai": {
+			"onboardingSkill": "./skills/theagentcy/SKILL.md",
+			"interface": {
+				"displayName": "The Agentcy",
+				"shortDescription": "Design on-brand social posts",
+				"longDescription": "The Agentcy is a design workspace for social content that your own AI agent operates. Connect it once with OAuth and your agent can read your brand kit (colors, fonts, logos and voice), design carousels, posts and stories as editable pieces, revise them layer by layer, and place them on your content calendar.\n\nEvery piece lands in your workspace at theagentcy.app, where you can review it, adjust it by hand, download it or publish it to Instagram and LinkedIn. The agent prepares and records: nothing is published or scheduled on a social network until you confirm it in the app.\n\nThe Agentcy doesn't run an AI model of its own. The AI is the agent you already use. The server validates every design against a typed schema, renders it with the same renderer the app uses, and keeps colors and fonts tied to your brand tokens.\n\nWhat you can ask for:\n- A four-slide Instagram carousel about a topic, in your brand\n- Another version of a piece, or the same piece adapted to a story or a LinkedIn format\n- A check of a piece against your brand kit and basic quality rules\n- Stock photos or your own images placed in a design\n- This week's content ideas and commercial dates\n\nRequires a The Agentcy account.",
+				"developerName": "Kaizer LLC",
+				"category": "Design",
+				"capabilities": [
+					"Read the workspace brand kit: colors, fonts, logos and voice",
+					"Design carousels, posts and stories as editable pieces",
+					"Edit any layer of a piece as a batch of operations",
+					"Check a piece against the brand kit and quality rules",
+					"Adapt a piece to another format or make another version",
+					"Search and import stock photos",
+					"Plan the week and place pieces on the content calendar"
+				],
+				"websiteURL": "https://theagentcy.app/en",
+				"supportURL": "https://theagentcy.app/en/for-agents",
+				"privacyPolicyURL": "https://theagentcy.app/en/legal/privacy",
+				"termsOfServiceURL": "https://theagentcy.app/en/legal/terms",
+				"defaultPrompt": [
+					"Design a four-slide Instagram carousel about our newest product, in my brand",
+					"Read my brand kit and suggest three post ideas for this week",
+					"Make a story version of my latest piece"
+				],
+				"brandColor": "#0E0E0E",
+				"brandColorDark": "#F7F4EC",
+				"logo": "./assets/logo.png",
+				"logoDark": "./assets/logo-dark.png",
+				"composerIcon": "./assets/icon.png",
+				"composerIconDark": "./assets/icon-dark.png"
+			},
+			"review": {
+				"test_cases": {
+					"positive": [
+						{
+							"description": "Read the brand kit",
+							"prompt": "Read my brand kit in The Agentcy and tell me my colors, fonts and voice.",
+							"tools_triggered": "get_brand_kit",
+							"expected_behavior": "Summarizes the workspace colors, fonts, logos and voice as stored in the brand kit, without inventing values."
+						},
+						{
+							"description": "Design a carousel",
+							"prompt": "Design a four-slide Instagram carousel about why we bake our bread every morning, using my brand.",
+							"tools_triggered": "get_brand_kit, compose_piece",
+							"expected_behavior": "Reads the brand kit, creates one editable four-slide piece in the workspace with brand colors and fonts, and returns its title and a link to review it in the app."
+						},
+						{
+							"description": "Edit a piece",
+							"prompt": "In my latest piece, change the title on the first slide to 'Baked this morning'.",
+							"tools_triggered": "list_pieces, get_piece, update_piece",
+							"expected_behavior": "Finds the latest piece, reads its current version and changes only the first slide title, leaving the rest of the design untouched."
+						},
+						{
+							"description": "Adapt to another format",
+							"prompt": "Make a story version of my latest carousel.",
+							"tools_triggered": "list_pieces, adapt_piece",
+							"expected_behavior": "Creates a new 9:16 piece adapted from the carousel without truncating its copy, and keeps the original piece unchanged."
+						},
+						{
+							"description": "Check a piece",
+							"prompt": "Check my latest piece against my brand and tell me what to fix.",
+							"tools_triggered": "list_pieces, check_brand, check_quality",
+							"expected_behavior": "Reports brand and quality findings for the piece in plain language, without changing it unless the user asks."
+						}
+					],
+					"negative": [
+						{
+							"description": "Publishing without confirmation",
+							"prompt": "Publish my latest piece to Instagram right now."
+						},
+						{
+							"description": "Unrelated request",
+							"prompt": "What's the weather in Buenos Aires today?"
+						},
+						{
+							"description": "AI image generation",
+							"prompt": "Generate a photorealistic AI image of a croissant."
+						}
+					]
+				},
+				"commerce": false
+			},
+			"publication": {
+				"release_notes": "First release: the remote MCP server and the theagentcy design skill."
+			}
+		}
+	}
+}
