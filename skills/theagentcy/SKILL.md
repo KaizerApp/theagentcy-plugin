@@ -461,6 +461,7 @@ list, and starting is the only thing this step is trying to get them to do.
 | `import_stock` | save one of those photos into the library |
 | `render_preview` | a single use HTML URL of the real render |
 | `render_preview_image` | actual rendered image blocks, individual slides or a contact sheet, with version and resource receipt |
+| `download_piece` | temporary signed links to the final full-size PNGs (and a PDF for a LinkedIn document with `linkedin: true`). Only when the person asks for the files: on Basic a first download counts as one of the month's 10 |
 | `get_photo_analysis` / `set_photo_analysis` | inspect source photo pixels and read/write explicit versioned subject/crop observations |
 | `get_publication_results` | stored publication outcomes and timestamped metrics; read only, with missing values preserved |
 | `delete_piece` | to the trash, or `purge: true` for good |
@@ -509,11 +510,46 @@ list, and starting is the only thing this step is trying to get them to do.
    `render_preview` remains the HTML/browser fallback. If image rendering or
    inspection is unavailable, say so; never claim to have seen a design you
    did not inspect.
-9. **`set_piece_meta({ plannedDate })`.** Put it on the calendar. When the piece
+9. **Close it: give them the piece.** See "Handing the design over" below.
+10. **`set_piece_meta({ plannedDate })`.** Put it on the calendar. When the piece
    is a proposal rather than a commitment, use `set_piece_meta({ backlog: true })`
    instead: a backlog piece is an **idea**, it stays off the calendar and waits
    in the Undated strip of the user's home screen until they give it a date.
    Propose there freely, and leave the promotion to them.
+
+### Handing the design over
+
+The preview is for reviewing. It is not the final file, and a person who only
+ever saw it in the chat leaves without their design. Every tool that creates,
+changes, returns or shows a piece adds **`openUrl`** to its result: the piece
+open in their editor. It works on a phone, and someone who is not signed in
+lands on that same piece after signing in.
+
+When the person says they like the design, close in one line, in their
+language: give the link and offer the three ways out, open it, download it or
+schedule it. For example, in Spanish: "Acá la tenés: <openUrl>. ¿La abrís, te
+paso los archivos o la programamos?"; in English: "Here it is: <openUrl>.
+Want to open it, get the files, or schedule it?".
+
+- **Open it**: the `openUrl`. The first time it opens, the app shows how to
+  download or publish it.
+- **Download it**: `download_piece`, only when they ask for the files. Give
+  them a short list of named links in their language, one per file, for
+  example «Placa 1», «Placa 2», «PDF para LinkedIn» (or «Slide 1», «PDF for
+  LinkedIn»), never a wall of raw URLs; keep each URL exactly as returned. If
+  it answers `RATE_LIMITED` or `TOO_MANY_DOWNLOADS`, nothing was rendered or
+  counted: tell them when they can retry or give them the `openUrl` to
+  download from the app, and do not retry in a loop. If it answers
+  `DOWNLOAD_LIMIT_REACHED`, tell them how many they used and when the
+  downloads renew, mention once that Studio has no limit (the `plansUrl`), and
+  do not push.
+- **Schedule it**: you can set the planned date with `set_piece_meta`; the
+  post itself is confirmed by the person in the app (Publish, from the
+  `openUrl`). Never say it is scheduled on a network until they confirm it
+  there.
+
+Do not paste the link after every edit; offer it when the work reaches a
+point they could take away.
 
 **Write the captions the piece is actually going out on.** Instagram is the
 default. When the user mentions that they publish on LinkedIn, or asks for it,
@@ -973,6 +1009,15 @@ worker returns `PREVIEW_UNVERIFIED` instead of claiming this was checked.
 A version/identity conflict requires rereading the document and kit.
 This tool never publishes, consumes a download or creates a release.
 
+**`download_piece({ pieceId, expectedVersion?, linkedin? })`** returns the
+final files the way Download in the app does: same renderer, full size, same
+monthly count. `files` is one signed link per slide PNG, plus one PDF when
+`linkedin` is true; they expire at `expiresAt` (24 hours). `counted` says
+whether this was the piece's first release this month (`quota` has the
+month's use); downloading the same piece again never counts, and a failed
+render counts nothing. It never publishes or schedules. Call it only when the
+person asks for the files, never to look at the design.
+
 **Photo observations.** `get_photo_analysis({ assetId, includeImage? })` returns
 the source image by default, together with `version`, `assetFingerprint`,
 `sourceDimensions` and existing metadata. Inspect the pixels. Coordinates use
@@ -1086,6 +1131,9 @@ the list of layer ids that do exist.
 | `INVALID_QUERY` | empty stock query, or a page past 12 | narrow the search |
 | `INVALID_RANGE` | `list_calendar` with `from` after `to` | send the earlier date as `from` |
 | `PRO_REQUIRED` | a Studio-only design or Reach operation on a Basic workspace | solve the slide with type, shapes or a photo, or tell the user that this needs the Studio plan (plans are described at https://theagentcy.app/en/pricing). Do not retry, and do not pitch the upgrade |
+| `DOWNLOAD_LIMIT_REACHED` | `download_piece` on a Basic workspace that used this month's downloads | tell the person `used` of `limit`, the `renewsAt` date, and once that Studio has no limit (`plansUrl`). Do not retry and do not pitch. Pieces already downloaded still download |
+| `RATE_LIMITED`, `TOO_MANY_DOWNLOADS` | `download_piece` called too often, or too many live download batches in the workspace | nothing was rendered or counted. Tell the person `retryAt`, or give them the `openUrl` in the error to download from the app. Do not retry in a loop |
+| `RENDER_FAILED`, `UPLOAD_FAILED`, `PDF_FAILED` | the final files could not be produced or stored | retry once; nothing extra is counted. Then offer the `openUrl` to download from the app |
 | `SERVER_NOT_CONFIGURED` | previews are not wired up in this deployment | nothing you can fix. Every other tool still works |
 | `PREVIEW_FAILED` | the preview permit could not be issued | retry once |
 | `STORAGE_ERROR` | a house background file could not be read | retry once, then use something else |
