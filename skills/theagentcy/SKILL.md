@@ -197,6 +197,9 @@ source is The Agentcy's internal guide (`POST.md`, section "Copy de piezas").
 - The headline states the fact. The supporting line adds what is missing
   (time, place, detail, who it is for) and never restates the headline.
   "Desde el sábado" says nothing; "Desde el sábado, medialunas a las 7" does.
+- Keep the words that change the fact: desde, a partir de, hasta, solo, todos
+  los, cada, menos, salvo; from, starting, until, only, every, except. "From
+  saturday we open at 7" is not "We open at 7 on Saturday" (one Saturday).
 - Concrete nouns before adjectives: "medialunas de manteca a las 7", not
   "lo mejor para arrancar el día".
 - With a photo, the text accompanies it: it does not describe or explain it.
@@ -223,7 +226,11 @@ source is The Agentcy's internal guide (`POST.md`, section "Copy de piezas").
 - A vague request ("algo lindo para esta semana") is never copy. Pick a
   concrete angle from what the kit and the confirmed knowledge name, or ask.
 - The caption adds one thing the piece does not say; it never opens by
-  repeating the headline. No hashtags, or at most three specific ones, or the
+  repeating the headline. On a feed piece the main network's caption is never
+  empty (a story's may be): it states the fact (what, when, where, how to sign
+  up) in one to three full sentences, a fact the piece does not show first. If
+  the piece already said everything, retell it in other words. Never invent
+  facts or describe the photo. No hashtags, or at most three specific ones, or the
   ones the brand already uses. Never a wall of generic tags.
 - A call to action names its object or does not exist: "Reservá por WhatsApp
   hasta el viernes", not "Conocé más" or a bare "Te esperamos".
@@ -361,10 +368,12 @@ it into Tu cuenta, and that is the whole step.
 
 ### Onboarding your user
 
-A new account reaches six activation screens: brand basics, identity, objective,
-agent connection, the first design request and its review. Direction lives in
-the first request. Voice, taste, inspiration and social connections are optional
-setup and do not block creating the first design or finishing activation.
+A new account reaches six activation screens: brand basics, a first design built
+from their website or their name, agent connection, objective, the first design
+request and its review. Direction lives in the first request. The full identity,
+voice, taste, inspiration and social connections are optional setup and do not
+block creating the first design or finishing activation. The design the wizard
+saves is theirs: do not replace it unless they ask.
 
 `get_onboarding_status` preserves the historical step inventory and marks, while
 `phase`, `requiredForActivation` and `visibleActivationScreen` describe the
@@ -375,7 +384,7 @@ current flow. `activationSteps` and `optionalSetup` are separate.
 | step | tool | what it holds |
 | --- | --- | --- |
 | `brand_basics` | `set_workspace_profile` | brand name and what it does |
-| `brand_kit` | `set_brand_kit` | colors and font slots |
+| `brand_kit` (optional) | `set_brand_kit` | colors and font slots |
 | `voice` (optional) | `set_brand_kit` | how the brand talks |
 
 Both writes are partial patches: send what you know and leave the rest alone.
@@ -492,7 +501,10 @@ list, and starting is the only thing this step is trying to get them to do.
    `create_piece({ doc })` remains the escape hatch for a truly custom layout.
 5. **`update_piece`.** Make one focused batch when the result needs correction.
    Read both `warnings` and the compact `quality` state returned by every
-   mutation. Settle the cover line with care: it decides whether any of the
+   mutation. `quality.corrections` names up to three problems, worst first, each
+   with its slide (`problem`) and what to do about it (`change`, plus `ops` you
+   can send as they are when the fix is safe). They are written in Spanish:
+   relay them in the user's language. Settle the cover line with care: it decides whether any of the
    rest gets read.
 6. **`check_brand`, then `check_quality`.** The first checks kit consistency.
    The second checks broken geometry, hierarchy, composition and explainable
@@ -554,7 +566,9 @@ point they could take away.
 **Write the captions the piece is actually going out on.** Instagram is the
 default. When the user mentions that they publish on LinkedIn, or asks for it,
 write `captions.linkedin.text` too, in the same batch: it is a second piece of
-writing, not the Instagram one pasted over (section 10). Nothing in the tools
+writing, not the Instagram one pasted over (section 10). The same goes for
+`captions.x.thread` and `captions.tiktok.text`; each network's voice is in
+"Each network has its own voice". Nothing in the tools
 reports which networks a workspace connected, so ask or take their word for it
 rather than assuming.
 
@@ -898,6 +912,21 @@ saved yet: the results are candidates with a preview, a `bank` and a credit.
 Search in the subject's language, not the user's: the banks index English
 metadata, so `boxing gym` beats `gimnasio de boxeo`.
 
+**Write the query as a picture, not as a topic.** Measured on Pexels on
+2026-12-24 over 2,022 photos: 43 in 100 were usable overall, and the query
+alone moved that from 0 to 90. What works: **one person or one object, a flat
+wall or color behind, a hard light or shadow, and something in the hand.** A
+trade with a portrait (`taxi driver portrait`, 26 of 29 usable), a color wall
+with a shadow (`yellow wall shadow person`, 19 of 21), an object with a hard
+shadow (`coffee cup hard shadow table`, 17 of 19), food with hard light on a
+color background (`burger hard light colorful background`, 10 of 10), someone
+alone in an ordinary place (`man alone diner night`, 10 of 11). What fails:
+golf, picnics, pools, beaches, sunsets, waves, groups of friends, sport and
+black and white; `funny` alone does not work, name the gesture. Portrait photos
+yield more than landscape (46 against 38 in 100). So a pizzeria is not
+`pizza`: it is `pizza slice hand hard light colorful background` or
+`pizza maker portrait`.
+
 **`import_stock({ id })`** saves one of those into the library. Send the id and
 nothing else: the file URL and the credit come from the bank, which keeps a
 photo from being stored under the wrong author. The credit comes back in
@@ -963,7 +992,9 @@ which one, so you shorten it with the user instead of the server truncating it.
 
 **`get_week_plan()`** answers "¿qué publico esta semana?" without a model: ideas
 built from the objective, confirmed knowledge, pillars, the commercial calendar
-of the country and what was already published, plus the dates coming up. Show
+of the country and what was already published, plus the dates coming up. Pass
+`locale: "en"` or `"es"` to get them in the language you are speaking; without it
+they come in the language saved in the account. Show
 the ideas, ask the open `questions` of the one the user picks, and design only
 what they approve. **`create_review_link({ pieceId })`** gives the user a link to
 send for approval; create it only when they ask, and hand them the URL.
@@ -1368,13 +1399,47 @@ with an ask: an opinion or a case closes on the idea. Write it with
 `set_captions` after the slides, in the brand's voice, and read it as if it
 were the only thing the reader sees, because on the feed it often is.
 
+### Each network has its own voice
+
+Write each network's caption as its own text. The same rules drive the app's
+own assistant; their single source is `lib/copy/networkVoice.ts`.
+
+**Instagram**
+
+- The caption's first line names what someone would search for: the product, the service, the neighbourhood.
+- In a carousel, every title states something concrete in 3 to 10 words, one idea per slide, and the cover says who it is for.
+- No hashtags, or up to 3 specific to the topic.
+- Write it so someone forwards it to a friend. Never ask for comments or tags ("comment below", "tag a friend").
+
+**LinkedIn**
+
+- The first line, on its own and followed by a line break, is under 40 characters and states a fact; never a question. LinkedIn folds the rest behind "see more".
+- One concrete fact from the brand's own work (a number, a cost, a scene you can picture) before any general opinion.
+- Short lines with air between them. With material, 700 to 2000 characters; with little, shorter and never padded.
+- No hashtags, no emoji. A link, if any, goes at the end. Never "comment X" or "let me know your thoughts".
+
+**X**
+
+- Each post is 140 to 280 characters; aim for 200 or more when there is something to say.
+- A real number if there is one. Never open with a question.
+- No links, no hashtags.
+- One post; a thread only when the content is steps.
+
+**TikTok**
+
+- The first slide's text is about 7 words and shows a real situation, not the product in the abstract.
+- The description is over 60 characters, says who it is for and uses the phrase people would search for.
+- 1 to 3 hashtags specific to the topic.
+- It closes by summing up what it showed, asking for nothing: no follow, no comment, no save.
+
+What the user asks for wins over this guide: a link, hashtags, a question, a request to comment, tag, follow or save, or a length they asked for is kept.
+
 **LinkedIn is its own text, not a copy of the Instagram one.** Up to 3000
 characters, and the first line is the hook: LinkedIn folds everything after it
 behind "see more", so a caption that opens with context is a caption nobody
-expands. Write it flat and professional, without chained hashtags and without
-emoji, and close on a question or one concrete ask. Write plain text: the
-server escapes the reserved characters of LinkedIn's little text format before
-posting, so parentheses and dashes in your copy are safe.
+expands. Write plain text: the server escapes the reserved characters of
+LinkedIn's little text format before posting, so parentheses and dashes in
+your copy are safe.
 
 Format matters to what you write there. One slide goes out as an image; two or
 more go out as a PDF, one page per slide, which LinkedIn shows as a document
@@ -1436,7 +1501,7 @@ schedule it for next Tuesday."
 6. update_piece({ pieceId: "9f...", baseVersion: 1, ops: [
      { op: "set_text", layerId: "ly_...",
        content: "Retention starts before the absence" } ] })
-   -> { version: 2, warnings: [], quality: { mode: "observe", ... } }
+   -> { version: 2, warnings: [], quality: { mode: "observe", ..., corrections: [] } }
    Then check_quality once more. Do not keep changing deliberate warnings.
 
 7. render_preview({ pieceId: "9f..." })

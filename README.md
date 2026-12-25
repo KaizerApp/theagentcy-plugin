@@ -20,9 +20,9 @@ claude plugin marketplace add KaizerApp/theagentcy-plugin
 claude plugin install theagentcy@theagentcy
 ```
 
-**Claude (web and desktop)**: Customize → Connectors → Add custom connector, and paste `https://theagentcy.app/api/mcp`.
+**Claude (web and desktop)**: Customize → Connectors → + Add → Add custom connector, and paste `https://theagentcy.app/api/mcp`.
 
-**ChatGPT**: Settings → Apps → search for The Agentcy.
+**ChatGPT (web)**: Plugins → + → Add custom MCP server, paste `https://theagentcy.app/api/mcp` and choose OAuth. On Business, admins and owners add it; on Enterprise and Edu, you need permission.
 
 **Codex**
 
